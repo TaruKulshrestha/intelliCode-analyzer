@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+radon
+bandit
+ruff
+anthropic
+slowapi
+motor
+esprima
+javalang
+httpx
+pip-audit

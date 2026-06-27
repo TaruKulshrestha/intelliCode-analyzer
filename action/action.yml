@@ -1,0 +1,86 @@
+name: IntelliCode Analyzer
+description: Scan a repo, export SARIF, and comment PR health score delta vs base branch
+branding:
+  icon: code
+  color: purple
+
+inputs:
+  path:
+    description: Directory to scan
+    required: false
+    default: .
+  base-ref:
+    description: Base branch ref for health score comparison (e.g. main)
+    required: false
+    default: main
+  post-comment:
+    description: Post or update a PR comment with health score delta
+    required: false
+    default: "true"
+  fail-under:
+    description: Fail the step if health score is below this value
+    required: false
+    default: ""
+  upload-sarif:
+    description: Upload SARIF to GitHub Code Scanning (requires security-events write)
+    required: false
+    default: "false"
+  token:
+    description: GitHub token for PR comments
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  health-score:
+    description: Aggregate health score for the scanned branch
+    value: ${{ steps.scan.outputs.health-score }}
+  health-delta:
+    description: Health score change vs base branch
+    value: ${{ steps.scan.outputs.health-delta }}
+  total-issues:
+    description: Total issues found
+    value: ${{ steps.scan.outputs.total-issues }}
+  sarif-path:
+    description: Path to the generated SARIF file
+    value: ${{ steps.scan.outputs.sarif-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install IntelliCode dependencies
+      shell: bash
+      run: |
+        pip install -r "${{ github.action_path }}/../backend/requirements.txt"
+        if [ -f "${{ github.action_path }}/../backend/app/services/engines/package.json" ]; then
+          npm ci --prefix "${{ github.action_path }}/../backend/app/services/engines"
+        fi
+
+    - name: Scan and compare
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_POST_COMMENT: ${{ inputs.post-comment }}
+        INPUT_FAIL_UNDER: ${{ inputs.fail-under }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_EVENT_NAME: ${{ github.event_name }}
+        GITHUB_EVENT_NUMBER: ${{ github.event.pull_request.number }}
+        GITHUB_EVENT_PULL_REQUEST_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        GITHUB_SHA: ${{ github.sha }}
+        GITHUB_WORKSPACE: ${{ github.workspace }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: bash "${{ github.action_path }}/scan.sh"
+
+    - name: Upload SARIF
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-path }}
+        category: intellicode

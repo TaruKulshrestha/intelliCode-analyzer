@@ -1,0 +1,8 @@
+- id: intellicode-analyze
+  name: IntelliCode Analyzer
+  description: Fast static analysis on staged source files before commit
+  entry: scripts/pre-commit.sh
+  language: script
+  types: [text]
+  files: \.(py|js|ts|java|go|cs|c|cpp|cc|cxx)$
+  require_serial: true

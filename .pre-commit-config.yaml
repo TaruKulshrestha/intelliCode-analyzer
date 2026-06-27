@@ -1,0 +1,12 @@
+# Dogfooding: run IntelliCode on staged files before each commit.
+# Install: pip install pre-commit && pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: intellicode-analyze
+        name: IntelliCode Analyzer
+        entry: scripts/pre-commit.sh
+        language: script
+        pass_filenames: true
+        files: \.(py|js|ts|java|go|cs|c|cpp|cc|cxx)$
+        verbose: true

@@ -1,0 +1,42 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: intellicode-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: intellicode-backend
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: test_database
+      CORS_ORIGINS: "*"
+      API_KEY: ${API_KEY:-dev-local-key-change-me}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DEPENDENCY_SCAN_ENABLED: ${DEPENDENCY_SCAN_ENABLED:-true}
+      TRIVY_SCAN_ENABLED: ${TRIVY_SCAN_ENABLED:-false}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: intellicode-frontend
+    environment:
+      VITE_BACKEND_URL: http://localhost:8000
+      VITE_API_KEY: ${API_KEY:-dev-local-key-change-me}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:

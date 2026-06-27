@@ -1,0 +1,68 @@
+{
+  "name": "intellicode-analyzer",
+  "displayName": "IntelliCode Analyzer",
+  "description": "Inline code health analysis with squiggles for bugs, security, and performance issues",
+  "version": "0.1.0",
+  "publisher": "intellicode",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Linters", "Other"],
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:java",
+    "onLanguage:go",
+    "onLanguage:csharp"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "intellicode.analyzeFile",
+        "title": "IntelliCode: Analyze Current File"
+      },
+      {
+        "command": "intellicode.analyzeWorkspace",
+        "title": "IntelliCode: Analyze Workspace"
+      }
+    ],
+    "configuration": {
+      "title": "IntelliCode Analyzer",
+      "properties": {
+        "intellicode.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Python executable used to run the IntelliCode CLI"
+        },
+        "intellicode.backendPath": {
+          "type": "string",
+          "default": "backend",
+          "description": "Path to the IntelliCode backend folder (relative to workspace root)"
+        },
+        "intellicode.analyzeOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run analysis when a supported file is saved"
+        },
+        "intellicode.minSeverity": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "default": "low",
+          "description": "Minimum issue severity shown as diagnostics"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

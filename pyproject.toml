@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intellicode-analyzer"
+version = "0.1.0"
+description = "Static code analysis with health scores — CLI for CI/CD and editor integrations"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "radon",
+    "bandit",
+    "ruff",
+    "esprima",
+    "javalang",
+    "httpx",
+]
+
+[project.scripts]
+intellicode = "app.cli:main"
+intellicode-pre-commit = "app.cli:pre_commit_main"
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+include = ["app*"]
