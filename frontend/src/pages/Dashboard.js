@@ -29,6 +29,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { Play, Loader2 } from 'lucide-react';
 
 const SAMPLE_CODE = {
   python: `def calculate_factorial(n):
@@ -704,7 +705,7 @@ export default function Dashboard() {
                     </div>
                     <h3 className="text-xl font-medium">Ready to Analyze</h3>
                     <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                      Write or paste your code, select a language, and click "Analyze Code" to get started.
+                      Write or paste your code, select a language, and click Analyze Code to get started.
                     </p>
                   </div>
                 </Card>

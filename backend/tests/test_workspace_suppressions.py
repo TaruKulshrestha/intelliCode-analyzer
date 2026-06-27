@@ -1,4 +1,4 @@
-from app.models.schemas import BugIssue, CreateSuppressionRequest, StoredSuppression
+from app.models.schemas import BugIssue, StoredSuppression
 from app.services.workspace_suppressions import (
     apply_stored_suppressions,
     issue_matches_stored_suppression,
